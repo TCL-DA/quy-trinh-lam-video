@@ -1,0 +1,15 @@
+<!doctype html>
+<!-- Mẫu nhỏ nhất cho seek2mp4: trang tự vẽ lại mọi thứ theo thời gian t (giây). -->
+<html lang="vi">
+<meta charset="utf-8">
+<body style="margin:0;background:#E7CEB5;font-family:Arial,sans-serif;overflow:hidden">
+<div id="hop" style="position:absolute;top:760px;width:220px;height:220px;border-radius:28px;background:#551705"></div>
+<div id="chu" style="position:absolute;left:60px;bottom:200px;font-size:110px;font-weight:900;color:#551705">Xin chào</div>
+<script>
+window.seek = (t) => {
+  document.getElementById('hop').style.left = (Math.sin(t * 2.1) * 0.5 + 0.5) * 860 + 'px';
+  document.getElementById('chu').style.opacity = Math.min(1, t * 2);
+};
+</script>
+</body>
+</html>

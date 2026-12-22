@@ -1,0 +1,62 @@
+diff --git a/core/audio/tts_align.py b/core/audio/tts_align.py
+index 3d83484..0e18db5 100755
+--- a/core/audio/tts_align.py
++++ b/core/audio/tts_align.py
+@@ -8,6 +8,8 @@ Free Neural TTS & Word/Sentence Timestamp Alignment:
+ 
+ import argparse
+ import asyncio
++import time
++import sys
+ import json
+ import os
+ import platform
+@@ -21,6 +23,8 @@ DEFAULT_VOICES = {
+     "en-female": "en-US-AriaNeural",
+     "zh": "zh-CN-YunxiNeural",
+     "zh-female": "zh-CN-XiaoxiaoNeural",
++    "vi": "vi-VN-NamMinhNeural",
++    "vi-female": "vi-VN-HoaiMyNeural",
+ }
+ 
+ 
+@@ -68,6 +72,20 @@ async def synthesize_edge_tts(text: str, voice: str, rate: str, out_mp3: str):
+     return words, sentences
+ 
+ 
++def synthesize_with_retry(text: str, voice: str, rate: str, out_mp3: str, tries: int = 5):
++    """The voice service sometimes drops the connection; a later attempt usually works."""
++    for n in range(1, tries + 1):
++        try:
++            return asyncio.run(synthesize_edge_tts(text, voice, rate, out_mp3))
++        except ImportError:
++            raise
++        except Exception as e:
++            if n == tries:
++                raise
++            print(f"edge-tts attempt {n}/{tries} failed ({type(e).__name__}), retrying", file=sys.stderr)
++            time.sleep(n)
++
++
+ def group_words_to_cues(words: list, max_words: int = 7) -> list:
+     if not words:
+         return []
+@@ -163,7 +181,7 @@ def generate_voiceover(text: str, out_wav: str, out_json: str = None, out_srt: s
+         with tempfile.NamedTemporaryFile(suffix=".mp3", delete=False) as tf:
+             tmp_mp3 = tf.name
+         try:
+-            words, sentences = asyncio.run(synthesize_edge_tts(text, chosen_voice, rate, tmp_mp3))
++            words, sentences = synthesize_with_retry(text, chosen_voice, rate, tmp_mp3)
+             if os.path.getsize(tmp_mp3) > 512:
+                 subprocess.run([
+                     "ffmpeg", "-y", "-i", tmp_mp3, "-ar", "48000", "-ac", "2", out_wav
+@@ -172,7 +190,8 @@ def generate_voiceover(text: str, out_wav: str, out_json: str = None, out_srt: s
+                 cues = group_words_to_cues(words) if words else sentences
+             else:
+                 raise RuntimeError("Empty edge-tts stream")
+-        except Exception:
++        except Exception as e:
++            print(f"WARNING: edge-tts failed, output audio is SILENT: {type(e).__name__}: {e}", file=sys.stderr)
+             engine_used = "offline-fallback"
+             dur, cues = fallback_offline_tts(text, out_wav, lang)
+         finally:

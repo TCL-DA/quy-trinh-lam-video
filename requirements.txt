@@ -1,0 +1,6 @@
+# Thư viện Python cho phần dựng video và cắt ghép
+edge-tts
+librosa
+numpy
+Pillow
+soundfile

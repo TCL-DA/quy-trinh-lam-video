@@ -1,0 +1,26 @@
+__pycache__/
+*.pyc
+node_modules/
+venv/
+desktop.ini
+
+# Khoá và dữ liệu riêng: không bao giờ đưa lên GitHub
+client_secret*.json
+token.json
+api_key.txt
+.env
+
+# Mô hình, bản thu và video
+giong-noi/model/
+giong-noi/ecapa/
+giong-noi/uvr/
+giong-noi/seed-vc/
+giong-noi/venv*/
+*.wav
+*.mp3
+*.m4a
+*.mp4
+*.npy
+*.onnx
+*.ckpt
+*.safetensors
